@@ -1199,7 +1199,7 @@ function alWebCheck(){if(alLN()||locked()||!getMe())return;const now=Date.now();
  const slots=alPlan(Date.now()-864e5,2).filter(g=>g.ts>P.alLast&&g.ts<=now);
  if(slots.length){P.alLast=now;save();const g=slots[slots.length-1];if(now-g.ts<864e5)alFire(g)}else if(now-P.alLast>864e5){P.alLast=now}}
 function alWebRaw(){return alPlan(Date.now()-864e5,2)}
-function alDiag(){const h=dlg.querySelector("h3");if(!h)return;let p=document.getElementById("alDiag");if(!p){p=document.createElement("p");p.id="alDiag";p.className="muted";p.dir="ltr";p.style.fontSize="12px";h.after(p)}p.textContent="App v6.1";const LN=alLN();if(!LN||!LN.listChannels)return;LN.listChannels().then(r=>{const c=(r.channels||[]).filter(x=>x.id==="alsalam3"||x.id==="alsalam2");p.textContent="App v6.1 | "+(c.length?c.map(x=>x.id+": importance "+x.importance+", sound "+(x.sound?"set":"none")).join("; "):"channel not created yet")}).catch(e=>{p.textContent+=" | channels: "+((e&&e.message)||e)})}
+function alDiag(){const h=dlg.querySelector("h3");if(!h)return;let p=document.getElementById("alDiag");if(!p){p=document.createElement("p");p.id="alDiag";p.className="muted";p.dir="ltr";p.style.fontSize="12px";h.after(p)}p.textContent="App v6.2";const LN=alLN();if(!LN||!LN.listChannels)return;LN.listChannels().then(r=>{const c=(r.channels||[]).filter(x=>x.id==="alsalam3"||x.id==="alsalam2");p.textContent="App v6.2 | "+(c.length?c.map(x=>x.id+": importance "+x.importance+", sound "+(x.sound?"set":"none")).join("; "):"channel not created yet")}).catch(e=>{p.textContent+=" | channels: "+((e&&e.message)||e)})}
 function alDlg(m){setTimeout(alDiag,60);const LN=alLN(),ns=notifState();const nx=alPlan().slice(0,8);
  const st=LN?(P.alPerm==="granted"?t("alOnN"):t("alOff")):(ns==="granted"?t("alOnW"):t("alOff"));
  dlgOpen(`<h3>${t("alRow")}</h3><p><b>${esc(t("alStatus"))}:</b> ${esc(st)}</p>${m?`<p style="background:#e8f1fb;border:1px solid #9bbbe0;border-radius:10px;padding:10px;font-weight:600" role="status">${esc(m)}</p>`:""}<p class="muted">${esc(LN?t("alNatNote"):(P.pushOn&&typeof Notification!=="undefined"&&Notification.permission==="granted"?t("pushDone"):t("alWebNote")))}</p><p class="muted"><b>${esc(t("scMine"))}:</b> ${esc(scSummary(scOf()))}</p>
@@ -1226,7 +1226,7 @@ async function pushToken(){await pushLoad();if(!firebase.apps.length)firebase.in
  const reg=await navigator.serviceWorker.register(sw,{scope});
  if(!reg.active){await new Promise(r=>{const w=reg.installing||reg.waiting;if(!w)return r();if(w.state==="activated")return r();w.addEventListener("statechange",()=>{if(w.state==="activated")r()})})}
  return firebase.messaging().getToken({vapidKey:FB_VAPID,serviceWorkerRegistration:reg})}
-function pushSlots(extra){const sl=alPlan().slice(0,150).map(g=>{const x=alText(g);return{ts:g.ts,title:x.title,body:x.body}});if(extra)sl.push(extra);return sl}
+function pushSlots(extra){const sl=alPlan().slice(0,150).map(g=>{const x=alText(g);return{ts:g.ts,title:x.title,body:x.body}});const px=P.pushX;if(px&&Date.now()<px.ts+54e5&&!(extra&&extra.ts===px.ts))sl.push(px);if(extra)sl.push(extra);return sl}
 async function pushSync(force,extra){if(!P.pushOn||!A||!A.uid||locked()||!pushSupported())return;if(typeof Notification!=="undefined"&&Notification.permission!=="granted")return;
  const sl=pushSlots(extra),h=alHash(JSON.stringify(sl)+P.lang);if(!force&&P.pushH===h&&Date.now()-(P.pushAt||0)<216e5)return;
  let tok=P.pushTok;try{const nt=await pushToken();if(nt)tok=nt}catch(e){if(force)throw e}
@@ -1238,7 +1238,7 @@ async function pushToggle(){let m="";try{
  else if(!pushSupported()){m=(/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))?t("pushNeedHome"):t("pushUnsup")}
  else{const r=await Notification.requestPermission();if(r!=="granted"){m=t("pushDen")}else{P.pushOn=true;save();await pushSync(true);m=t("pushDone");render()}}
  }catch(e){P.pushOn=false;save();m=t("pushErr")+": "+((e&&e.message)||e)}alDlg(m)}
-async function pushTest(){let m="";try{await pushSync(true,{ts:Date.now()+6e4,title:t("alTitle"),body:t("alTestBody")});m=t("pushTestOk")}catch(e){m=t("pushErr")+": "+((e&&e.message)||e)}alDlg(m)}
+async function pushTest(){let m="";try{P.pushX={ts:Date.now()+6e4,title:t("alTitle"),body:t("alTestBody")};save();await pushSync(true);m=t("pushTestOk")}catch(e){m=t("pushErr")+": "+((e&&e.message)||e)}alDlg(m)}
 {const a0=alSync;alSync=async function(a){await a0(a);try{await pushSync()}catch(e){}}}
 
 setInterval(alWebCheck,30000);setInterval(()=>alSync(),600000);
