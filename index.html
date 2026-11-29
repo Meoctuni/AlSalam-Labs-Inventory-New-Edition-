@@ -194,7 +194,7 @@ S.blood=S.blood||{};S.bevents=S.bevents||{};P.nN=P.nN||{};P.nS=P.nS||{};
 let tab="items",q="",secF="",repMonth=new Date().toISOString().slice(0,7),repBranch="ahmadi",syncMsg="";
 const t=k=>(T[P.lang]&&T[P.lang][k])||T.en[k]||k;
 const save=()=>{LS.setItem("lab_state",JSON.stringify(S));LS.setItem("lab_prefs",JSON.stringify(P))};
-function returnDate(exp){if(!/^\d{4}-\d{2}-\d{2}$/.test(exp||""))return"";const d=new Date(exp+"T00:00:00Z");d.setUTCDate(d.getUTCDate()-15);const w=d.getUTCDay();if(w===5)d.setUTCDate(d.getUTCDate()-1);else if(w===6)d.setUTCDate(d.getUTCDate()-2);return d.toISOString().slice(0,10)}
+function returnDate(exp){if(!/^\d{4}-\d{2}-\d{2}$/.test(exp||""))return"";const d=new Date(exp+"T00:00:00Z");d.setUTCDate(d.getUTCDate()-14);const w=d.getUTCDay();if(w===5)d.setUTCDate(d.getUTCDate()-1);else if(w===6)d.setUTCDate(d.getUTCDate()-2);return d.toISOString().slice(0,10)}
 const today=()=>new Date().toISOString().slice(0,10);
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
 const secName=id=>{const s=S.sections[id];return s?(P.lang==="ar"&&s.ar?s.ar:s.en):"-"};
@@ -1199,7 +1199,7 @@ function alWebCheck(){if(alLN()||locked()||!getMe())return;const now=Date.now();
  const slots=alPlan(Date.now()-864e5,2).filter(g=>g.ts>P.alLast&&g.ts<=now);
  if(slots.length){P.alLast=now;save();const g=slots[slots.length-1];if(now-g.ts<864e5)alFire(g)}else if(now-P.alLast>864e5){P.alLast=now}}
 function alWebRaw(){return alPlan(Date.now()-864e5,2)}
-function alDiag(){const h=dlg.querySelector("h3");if(!h)return;let p=document.getElementById("alDiag");if(!p){p=document.createElement("p");p.id="alDiag";p.className="muted";p.dir="ltr";p.style.fontSize="12px";h.after(p)}p.textContent="App v6.2";const LN=alLN();if(!LN||!LN.listChannels)return;LN.listChannels().then(r=>{const c=(r.channels||[]).filter(x=>x.id==="alsalam3"||x.id==="alsalam2");p.textContent="App v6.2 | "+(c.length?c.map(x=>x.id+": importance "+x.importance+", sound "+(x.sound?"set":"none")).join("; "):"channel not created yet")}).catch(e=>{p.textContent+=" | channels: "+((e&&e.message)||e)})}
+function alDiag(){const h=dlg.querySelector("h3");if(!h)return;let p=document.getElementById("alDiag");if(!p){p=document.createElement("p");p.id="alDiag";p.className="muted";p.dir="ltr";p.style.fontSize="12px";h.after(p)}p.textContent="App v6.3";const LN=alLN();if(!LN||!LN.listChannels)return;LN.listChannels().then(r=>{const c=(r.channels||[]).filter(x=>x.id==="alsalam3"||x.id==="alsalam2");p.textContent="App v6.3 | "+(c.length?c.map(x=>x.id+": importance "+x.importance+", sound "+(x.sound?"set":"none")).join("; "):"channel not created yet")}).catch(e=>{p.textContent+=" | channels: "+((e&&e.message)||e)})}
 function alDlg(m){setTimeout(alDiag,60);const LN=alLN(),ns=notifState();const nx=alPlan().slice(0,8);
  const st=LN?(P.alPerm==="granted"?t("alOnN"):t("alOff")):(ns==="granted"?t("alOnW"):t("alOff"));
  dlgOpen(`<h3>${t("alRow")}</h3><p><b>${esc(t("alStatus"))}:</b> ${esc(st)}</p>${m?`<p style="background:#e8f1fb;border:1px solid #9bbbe0;border-radius:10px;padding:10px;font-weight:600" role="status">${esc(m)}</p>`:""}<p class="muted">${esc(LN?t("alNatNote"):(P.pushOn&&typeof Notification!=="undefined"&&Notification.permission==="granted"?t("pushDone"):t("alWebNote")))}</p><p class="muted"><b>${esc(t("scMine"))}:</b> ${esc(scSummary(scOf()))}</p>
